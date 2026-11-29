@@ -82,6 +82,13 @@
     # Order 550 runs the fpath setup before completion is initialized.
     initContent = lib.mkMerge [
       (lib.mkOrder 550 ''
+        # Packages installed by a nix-darwin Home Manager user profile place
+        # their completions here rather than beneath ~/.nix-profile. Add the
+        # directory before compinit so packaged completions such as _just are
+        # discovered without regenerating or sourcing them on every shell.
+        if [[ -d /etc/profiles/per-user/${config.home.username}/share/zsh/site-functions ]]; then
+          fpath+=(/etc/profiles/per-user/${config.home.username}/share/zsh/site-functions)
+        fi
         fpath+=("${config.xdg.configHome}"/zsh/zsh_funcs)
       '')
       ''
