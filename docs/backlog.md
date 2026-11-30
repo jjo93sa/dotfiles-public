@@ -41,9 +41,11 @@ tasks belong in the corresponding private repository.
   whether the macOS 1Password GUI from nixpkgs preserves the required browser,
   SSH-agent, biometric, update, and code-signing behaviour. Make this usable by
   private overlays without forcing the same choice on every host.
-- Verify Just's packaged dynamic Zsh completion after activation. The package
-  already supplies `_just`; the missing integration was the nix-darwin Home
-  Manager profile's `/etc/profiles/per-user/<user>/share/zsh/site-functions`
-  directory not being present in `fpath`. The shared Zsh module now adds it
-  before `compinit`, which should complete local recipes and recipes inherited
-  from the global Justfile hierarchy without generating a duplicate file.
+- Complete: Just's packaged dynamic Zsh completion works after activation. The
+  package already supplies `_just`; the missing integration was the
+  nix-darwin Home Manager profile's
+  `/etc/profiles/per-user/<user>/share/zsh/site-functions` directory not being
+  present in `fpath`. The shared Zsh module now adds it before `compinit`.
+  Testing on `GBBRS-0264` confirmed recipe completion through both `just` and
+  the `jg` global-Justfile alias without generating a duplicate completion
+  file.
