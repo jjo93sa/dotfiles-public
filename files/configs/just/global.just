@@ -11,18 +11,33 @@ tailcat *args:
     set -euo pipefail
     nix run nixpkgs#tailcat -- "$@"
 
-# Reconnect Herdr panes after Herdr starts before 1Password's SSH agent.
+# Reconnect Herdr panes to the SSH agent inherited by the current shell.
 [no-cd]
-herdr-refresh-ssh-agent:
+herdr-refresh-ssh-agent agent="":
     #!/usr/bin/env bash
     set -euo pipefail
 
-    agent="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+    agent={{ quote(agent) }}
     herdr_agent="$HOME/.config/herdr/herdr.sock.agent"
 
+    if [[ -z "$agent" ]]; then
+      agent="${SSH_AUTH_SOCK:-}"
+    fi
+
+    if [[ -z "$agent" ]]; then
+      printf '%s\n' 'No SSH agent is available; unlock KeePassXC and retry.' >&2
+      exit 1
+    fi
+
+    if [[ "$agent" == "$herdr_agent" ]]; then
+      printf '%s\n' 'This pane already uses Herdr’s shared agent path.' >&2
+      printf '%s\n' 'Run the recipe from a fresh Ghostty shell, or pass the KeePassXC socket path.' >&2
+      exit 1
+    fi
+
     if [[ ! -S "$agent" ]]; then
-      printf '1Password SSH agent socket is unavailable: %s\n' "$agent" >&2
-      printf '%s\n' 'Start 1Password and enable its SSH agent, then retry.' >&2
+      printf 'SSH agent socket is unavailable: %s\n' "$agent" >&2
+      printf '%s\n' 'Unlock KeePassXC and retry.' >&2
       exit 1
     fi
 
