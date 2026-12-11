@@ -1,16 +1,48 @@
 #!/usr/bin/env zsh
 
 xargs() {
-  local arg
-  local -a expanded_args
+  local option utility_name
+  local -a xargs_options expanded_utility
 
-  for arg in "$@"; do
-    if (( $+aliases[$arg] )); then
-      expanded_args+=(${(z)aliases[$arg]})
-    else
-      expanded_args+=("$arg")
-    fi
+  # Preserve xargs' own options while locating the utility it will execute.
+  # Only that utility may be expanded as a shell alias: expanding every
+  # argument corrupts legitimate operands such as `openstack image show` when
+  # an unrelated `image` alias also exists.
+  while (( $# > 0 )); do
+    option=$1
+    case $option in
+      --)
+        xargs_options+=("$option")
+        shift
+        break
+        ;;
+      -E|-I|-J|-L|-n|-P|-R|-S|-s|--arg-file|--delimiter|--eof|--max-args|--max-chars|--max-lines|--max-procs|--process-slot-var|--replace)
+        xargs_options+=("$option")
+        shift
+        if (( $# > 0 )); then
+          xargs_options+=("$1")
+          shift
+        fi
+        ;;
+      -*)
+        xargs_options+=("$option")
+        shift
+        ;;
+      *)
+        break
+        ;;
+    esac
   done
 
-  command xargs "${expanded_args[@]}"
+  if (( $# > 0 )); then
+    utility_name=$1
+    shift
+    if (( $+aliases[$utility_name] )); then
+      expanded_utility=(${(z)aliases[$utility_name]})
+    else
+      expanded_utility=("$utility_name")
+    fi
+  fi
+
+  command xargs "${xargs_options[@]}" "${expanded_utility[@]}" "$@"
 }
