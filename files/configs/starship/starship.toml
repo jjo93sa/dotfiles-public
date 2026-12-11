@@ -30,6 +30,7 @@ $conda\
 $nix_shell\
 [](fg:color_bg3 bg:color_context)\
 ${env_var.OS_CLOUD}\
+${env_var.ENVCTL_PROFILE}\
 $kubernetes\
 [](fg:color_context bg:color_bg1)\
 $jobs\
@@ -228,8 +229,14 @@ symbol = ""
 style = "bg:color_context"
 format = '[[ $symbol $env_value ](fg:color_bg_dim bg:color_context)]($style)'
 
+[env_var.ENVCTL_PROFILE]
+symbol = "󰒋"
+style = "bg:color_context"
+format = '[[ $symbol $env_value ](fg:color_bg_dim bg:color_context)]($style)'
+
 [kubernetes]
 disabled = false
+detect_env_vars = ["!ENVCTL_PROFILE", "ENVCTL_KUBERNETES"]
 symbol = "󱃾"
 style = "bg:color_context"
 format = '[[ $symbol $context(::$namespace) ](fg:color_bg_dim bg:color_context)]($style)'

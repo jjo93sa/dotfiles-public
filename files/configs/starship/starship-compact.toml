@@ -13,6 +13,7 @@ $git_status\
 $python\
 $nix_shell\
 ${env_var.OS_CLOUD}\
+${env_var.ENVCTL_PROFILE}\
 $kubernetes\
 $jobs\
 $status\
@@ -92,8 +93,14 @@ symbol = ""
 style = "gray"
 format = "[$symbol $env_value]($style) "
 
+[env_var.ENVCTL_PROFILE]
+symbol = "󰒋"
+style = "gray"
+format = "[$symbol $env_value]($style) "
+
 [kubernetes]
 disabled = false
+detect_env_vars = ["!ENVCTL_PROFILE", "ENVCTL_KUBERNETES"]
 symbol = "󱃾"
 style = "gray"
 format = "[$symbol $context(::$namespace)]($style) "
