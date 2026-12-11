@@ -15,6 +15,7 @@ $nix_shell\
 ${env_var.OS_CLOUD}\
 ${env_var.ENVCTL_PROFILE}\
 $kubernetes\
+${custom.ssh_agent}\
 $jobs\
 $status\
 $line_break\
@@ -104,6 +105,12 @@ detect_env_vars = ["!ENVCTL_PROFILE", "ENVCTL_KUBERNETES"]
 symbol = "󱃾"
 style = "gray"
 format = "[$symbol $context(::$namespace)]($style) "
+
+[custom.ssh_agent]
+command = "ssh-agent-status"
+when = 'test -n "$SSH_AUTH_SOCK"'
+style = "gray"
+format = "[$output]($style) "
 
 [cmd_duration]
 min_time = 500

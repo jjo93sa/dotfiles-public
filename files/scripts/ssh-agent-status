@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+
+# Report the useful states of the SSH agent without exposing key material.
+if [[ -z ${SSH_AUTH_SOCK:-} ]]; then
+  exit 1
+fi
+
+if [[ ! -S $SSH_AUTH_SOCK ]]; then
+  printf '󰅖 agent\n'
+  exit 0
+fi
+
+if identities=$(ssh-add -l 2>/dev/null); then
+  ssh_add_status=0
+else
+  ssh_add_status=$?
+fi
+
+case $ssh_add_status in
+  0)
+    count=0
+    while IFS= read -r identity; do
+      if [[ -n $identity ]]; then
+        ((count += 1))
+      fi
+    done <<<"$identities"
+    printf ' %d\n' "$count"
+    ;;
+  1)
+    # A reachable agent with no identities normally means KeePassXC is locked.
+    printf '󰌾 0\n'
+    ;;
+  *)
+    printf '󰅖 agent\n'
+    ;;
+esac

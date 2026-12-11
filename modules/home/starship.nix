@@ -1,4 +1,16 @@
-{config, ...}: {
+{
+  config,
+  pkgs,
+  ...
+}: let
+  sshAgentStatus = pkgs.writeShellApplication {
+    name = "ssh-agent-status";
+    runtimeInputs = [pkgs.openssh];
+    text = builtins.readFile ../../files/scripts/ssh-agent-status;
+  };
+in {
+  home.packages = [sshAgentStatus];
+
   # Starship prompt configuration
   programs.starship = {
     enable = true;
