@@ -239,6 +239,15 @@ Herdr's shared path:
 jg herdr-refresh-ssh-agent /path/to/keepassxc-agent.socket
 ```
 
+The Starship prompt reports the state of `SSH_AUTH_SOCK`: ` N` means that N
+identities are available, `󰌾 0` means the agent is reachable but locked or
+empty, and `󰅖 agent` means its socket is unavailable. A private configuration
+may set `SSH_AGENT_SENTINEL_FILE` to a public key that remains in the agent
+while the other keys are removed on lock. In that mode the known sentinel is
+excluded from the displayed count, its absence produces `󰅖 key`, and its being
+the only identity produces the locked indicator. The public key and its
+fingerprint are not secrets.
+
 ### Atuin client backups and migration
 
 Create a consistent backup of the complete local Atuin client data with:

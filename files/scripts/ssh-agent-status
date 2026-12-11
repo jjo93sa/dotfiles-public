@@ -10,6 +10,15 @@ if [[ ! -S $SSH_AUTH_SOCK ]]; then
   exit 0
 fi
 
+sentinel_fingerprint=""
+if [[ -n ${SSH_AGENT_SENTINEL_FILE:-} ]]; then
+  if [[ ! -r $SSH_AGENT_SENTINEL_FILE ]] ||
+    ! read -r _ sentinel_fingerprint _ < <(ssh-keygen -lf "$SSH_AGENT_SENTINEL_FILE" 2>/dev/null); then
+    printf '󰅖 key\n'
+    exit 0
+  fi
+fi
+
 if identities=$(ssh-add -l 2>/dev/null); then
   ssh_add_status=0
 else
@@ -19,16 +28,35 @@ fi
 case $ssh_add_status in
   0)
     count=0
+    sentinel_found=false
     while IFS= read -r identity; do
       if [[ -n $identity ]]; then
         ((count += 1))
+        read -r _ fingerprint _ <<<"$identity"
+        if [[ -n $sentinel_fingerprint && $fingerprint == "$sentinel_fingerprint" ]]; then
+          sentinel_found=true
+        fi
       fi
     done <<<"$identities"
-    printf ' %d\n' "$count"
+    if [[ -n $sentinel_fingerprint ]]; then
+      if [[ $sentinel_found != true ]]; then
+        printf '󰅖 key\n'
+      elif ((count == 1)); then
+        printf '󰌾 0\n'
+      else
+        printf ' %d\n' "$((count - 1))"
+      fi
+    else
+      printf ' %d\n' "$count"
+    fi
     ;;
   1)
-    # A reachable agent with no identities normally means KeePassXC is locked.
-    printf '󰌾 0\n'
+    if [[ -n $sentinel_fingerprint ]]; then
+      printf '󰅖 key\n'
+    else
+      # Without a sentinel, an empty agent is the best available lock signal.
+      printf '󰌾 0\n'
+    fi
     ;;
   *)
     printf '󰅖 agent\n'
