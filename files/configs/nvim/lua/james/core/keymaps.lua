@@ -15,7 +15,7 @@ keymap.set("n", "<leader>nh", ":nohl<CR>", { desc = "Clear search highlights" })
 keymap.set({ "n", "x" }, "d", '"dd', { desc = "Delete into register d" })
 keymap.set({ "n", "x" }, "c", '"dc', { desc = "Change into register d" })
 keymap.set({ "n", "x" }, "x", '"dx', { desc = "Delete character into register d" })
-keymap.set("n", "xp", '"dxx"dp', { desc = "Swap character with next character" })
+keymap.set("n", "xp", '"dx"dp', { desc = "Swap character with next character" })
 keymap.set({ "n", "x" }, "s", '"ds', { desc = "Substitute into register d" })
 
 -- Copy a Visual selection explicitly without deleting it.
