@@ -4,7 +4,25 @@
   lib,
   ...
 }: {
-  xdg.configFile."herdr/config.toml".source = ../../files/configs/herdr/config.toml;
+  xdg.configFile = {
+    "herdr/config.toml".source = ../../files/configs/herdr/config.toml;
+
+    # The cliamp plugin runs its player in a separate persistent Herdr session.
+    # Its session config replaces, rather than extends, the main config, so
+    # suppress onboarding there while retaining the plugin's compact UI and
+    # permission to attach a nested Herdr client.
+    "herdr/plugins/config/herdr-cliamp/session.toml".text = ''
+      onboarding = false
+
+      [ui]
+      sidebar_start_collapsed = true
+      sidebar_collapsed_mode = "hidden"
+      hide_tab_bar_when_single_tab = true
+
+      [experimental]
+      allow_nested = true
+    '';
+  };
 
   # Herdr bundles the version-matched Codex hook and installs it idempotently.
   # Running its installer during activation keeps the hook, hooks.json, and
