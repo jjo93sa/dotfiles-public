@@ -41,6 +41,13 @@ tasks belong in the corresponding private repository.
   whether the macOS 1Password GUI from nixpkgs preserves the required browser,
   SSH-agent, biometric, update, and code-signing behaviour. Make this usable by
   private overlays without forcing the same choice on every host.
+- Replace the pinned, lightly maintained `softmoth/zsh-vim-mode` plugin with
+  `jeffreytse/zsh-vi-mode`. The shared Zsh configuration already uses the
+  latter plugin's `ZVM_*` variables, lifecycle hooks and `zvm_bindkey` helper,
+  but those settings are inert with the current plugin. After switching, test
+  the `jk` insert-mode escape, `vv` external-editor command, FZF Git bindings
+  in insert/normal/visual modes, history navigation, autosuggestions and
+  syntax highlighting.
 - Complete: Just's packaged dynamic Zsh completion works after activation. The
   package already supplies `_just`; the missing integration was the
   nix-darwin Home Manager profile's

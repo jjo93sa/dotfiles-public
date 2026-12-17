@@ -1,9 +1,11 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: let
   cfg = config.dotfiles.cliamp;
+  secretspecFile = "${config.xdg.configHome}/cliamp/secrets/secretspec.toml";
 in {
   options.dotfiles.cliamp = {
     enable = lib.mkEnableOption "Plex-backed cliamp configuration";
@@ -13,9 +15,20 @@ in {
       description = "URL of the Plex server, including its port.";
     };
 
-    plexVault = lib.mkOption {
-      type = lib.types.str;
-      description = "1Password vault containing the Plex token item.";
+    secrets = {
+      source = lib.mkOption {
+        type = lib.types.path;
+        description = ''
+          SecretSpec project directory containing secretspec.toml and any
+          provider-owned, non-plaintext companion files.
+        '';
+      };
+
+      profile = lib.mkOption {
+        type = lib.types.str;
+        default = "default";
+        description = "SecretSpec profile supplying PLEX_TOKEN.";
+      };
     };
   };
 
@@ -35,15 +48,25 @@ in {
       '';
     };
 
-    # cliamp expands PLEX_TOKEN at runtime. Read it directly from 1Password
-    # before execing the TUI, preserving its terminal streams.
+    # The private configuration chooses the SecretSpec provider. This public
+    # wrapper only requires the provider to expose PLEX_TOKEN through the
+    # cliamp scope, preserving the ordinary cliamp command and terminal streams.
+    xdg.configFile."cliamp/secrets" = {
+      source = cfg.secrets.source;
+      recursive = true;
+    };
+
     home.file.".local/bin/cliamp" = {
       executable = true;
       text = ''
         #!/bin/sh
-        PLEX_TOKEN="$(/opt/homebrew/bin/op read ${lib.escapeShellArg "op://${cfg.plexVault}/Plex token/password"})" || exit 1
-        export PLEX_TOKEN
-        exec /opt/homebrew/bin/cliamp "$@"
+        exec ${lib.getExe pkgs.secretspec} run \
+          --file ${lib.escapeShellArg secretspecFile} \
+          --profile ${lib.escapeShellArg cfg.secrets.profile} \
+          --scope cliamp \
+          --reason "Run cliamp with its Plex token" \
+          --caller cliamp \
+          -- /opt/homebrew/bin/cliamp "$@"
       '';
     };
   };
