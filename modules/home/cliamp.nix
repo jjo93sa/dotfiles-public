@@ -33,6 +33,11 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+    # The wrapper intentionally has the same name as Homebrew's executable.
+    # Put the user-owned wrapper first so an ordinary `cliamp` invocation
+    # cannot bypass SecretSpec and launch /opt/homebrew/bin/cliamp directly.
+    home.sessionPath = lib.mkBefore ["$HOME/.local/bin"];
+
     xdg.configFile."cliamp/config.toml" = {
       # cliamp may replace its config when preferences change. Reclaim the
       # path on every activation so Nix remains the sole source of truth.
