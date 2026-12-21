@@ -21,6 +21,7 @@
     herdr = ../darwin/herdr.nix;
     homebrew = ../darwin/homebrew.nix;
     macos-defaults = ../darwin/macos-defaults.nix;
+    onePassword = ../darwin/one-password.nix;
     system = ../darwin/system.nix;
     tailscale = ../darwin/tailscale.nix;
   };

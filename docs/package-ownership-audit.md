@@ -27,7 +27,8 @@ host decisions are recorded in the corresponding private repositories.
 | JetBrains Mono, Meslo Nerd Font and Roboto | nix-darwin `fonts.packages` | Keep: installed fonts are a machine-wide macOS resource | None |
 | Ghostty application bundle | nix-darwin `environment.systemPackages` | Keep: nix-darwin installs the application into the machine's Nix Apps collection; Home Manager owns only its settings | None |
 | Tailscale CLI service or GUI application | `darwinModules.tailscale` | Keep: machine networking and its macOS system extension are system capabilities | None |
-| Raycast and 1Password CLI | nix-darwin Homebrew integration | Keep as a practical macOS installation boundary, although their use is personal | Continue the existing investigation of nixpkgs replacements; document any intentional system-installer/user-configuration split |
+| Raycast | nix-darwin Homebrew integration | Keep as a practical macOS installation boundary | None |
+| 1Password GUI and CLI | Opt-in `darwinModules.onePassword` capability | Keep the GUI in the Nix-managed application set and the signed CLI cask in Homebrew; private hosts select either component explicitly | None |
 | Herdr and Cliamp formulae | `darwinModules.herdr` through nix-darwin Homebrew integration | Keep as the supported macOS installer; their configuration, credentials, plugins and wrappers remain user-owned | Document the intentional system-installer/user-configuration split |
 | SwitchMyMagic | nix-darwin activation-managed application bundle | Keep: installation and update policy for an `/Applications` integration are machine state | None |
 | Nix itself | `nix.package` | Keep: package-manager infrastructure is owned by the system | None |

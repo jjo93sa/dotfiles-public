@@ -37,10 +37,10 @@ tasks belong in the corresponding private repository.
     set permits.
   - After consumers have migrated, remove duplicated package declarations and
     verify the Darwin hosts, existing Linux hosts, and MicroVM independently.
-- Investigate replacing the Homebrew `1password-cli` package with nixpkgs and
-  whether the macOS 1Password GUI from nixpkgs preserves the required browser,
-  SSH-agent, biometric, update, and code-signing behaviour. Make this usable by
-  private overlays without forcing the same choice on every host.
+- Validate the opt-in `darwinModules.onePassword` capability on Wintermute:
+  confirm that the Nixpkgs GUI preserves browser integration, SSH-agent,
+  biometric unlock, updates and code signing, and that the Homebrew CLI cask
+  interoperates with it.
 - Replace the pinned, lightly maintained `softmoth/zsh-vim-mode` plugin with
   `jeffreytse/zsh-vi-mode`. The shared Zsh configuration already uses the
   latter plugin's `ZVM_*` variables, lifecycle hooks and `zvm_bindkey` helper,

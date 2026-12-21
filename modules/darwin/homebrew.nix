@@ -17,10 +17,7 @@ in {
   # Shared graphical applications installed through Homebrew casks.
   homebrew = {
     enable = true;
-    casks = [
-      "1password-cli"
-      "raycast"
-    ];
+    casks = ["raycast"];
   };
 
   # Extract outside the Nix store so macOS can restore the signed bundle's
